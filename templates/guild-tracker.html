@@ -1,0 +1,28 @@
+<div class="pf2e-guild-tracker">
+  <header class="dialog-header">
+    <h1 class="title">PF2E Guild Tracker</h1>
+  </header>
+  
+  <section class="dialog-content">
+    <div class="guild-list">
+      {{#each guilds as |guild id|}}
+        <div class="guild-card" data-id="{{guild.id}}">
+          <h3 class="guild-name">{{guild.name}}</h3>
+          <p class="guild-description">{{guild.description}}</p>
+          <div class="guild-meta">
+            <span class="reputation">Reputation: {{guild.reputation}}</span>
+          </div>
+        </div>
+      {{else}}
+        <p class="no-guilds">No guilds tracked yet. Add one to get started!</p>
+      {{/each}}
+    </div>
+  </section>
+  
+  <footer class="dialog-footer">
+    <button class="add-guild" type="button">
+      <i class="fa-solid fa-plus"></i> Add Guild
+    </button>
+    <button class="close" type="button">Close</button>
+  </footer>
+</div>
