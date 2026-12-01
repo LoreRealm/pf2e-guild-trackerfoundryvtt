@@ -35,6 +35,7 @@ jobs:
         id: commits
         shell: node {0}
         run: |
+          const fs = require('fs');
           const { execSync } = require('child_process');
           let lastTag = '';
           try {
