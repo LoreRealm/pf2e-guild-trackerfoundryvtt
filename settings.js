@@ -10,5 +10,25 @@ export class GuildTrackerSettings {
       type: Boolean,
       default: false
     });
+    
+    game.settings.register('pf2e-guild-tracker', 'apiKey', {
+      name: 'API Key',
+      hint: 'Enter your API key for authentication',
+      scope: 'world',
+      config: true,
+      type: String,
+      default: '',
+      placeholder: 'Enter API key'
+    });
+    
+    game.settings.register('pf2e-guild-tracker', 'expectedApiKey', {
+      name: 'Expected API Key',
+      hint: 'The required API key to access this module',
+      scope: 'world',
+      config: true,
+      type: String,
+      default: '',
+      placeholder: 'Enter required API key'
+    });
   }
 }

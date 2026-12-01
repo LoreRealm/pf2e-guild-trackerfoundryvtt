@@ -32,7 +32,7 @@ export class GuildManager {
     const guild = this.guilds.get(id);
     if (!guild) return null;
     
-    const updated = mergeObject(guild, updates, { overwrite: true });
+    const updated = foundry.utils.mergeObject(guild, updates, { overwrite: true });
     updated.updatedAt = Date.now();
     this.guilds.set(id, updated);
     await this._save();

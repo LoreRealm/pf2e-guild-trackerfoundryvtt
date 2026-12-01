@@ -3,7 +3,6 @@
   "title": "PF2E Guild Tracker",
   "description": "Track guild memberships, reputations, and relationships for Pathfinder 2nd Edition campaigns.",
   "version": "1.0.0",
-  "library": false,
   "authors": [
     {
       "name": "LoreRealm"

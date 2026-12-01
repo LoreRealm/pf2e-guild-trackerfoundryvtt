@@ -1,8 +1,11 @@
 // Guild Tracker Application
+import { Application } from 'foundry';
+
+const { mergeObject } = foundry.utils;
 
 export class GuildTrackerApp extends Application {
   static get defaultOptions() {
-    return mergeObject(super.defaultOptions, {
+    return foundry.utils.mergeObject(super.defaultOptions, {
       id: 'pf2e-guild-tracker',
       title: 'PF2E Guild Tracker',
       template: 'modules/pf2e-guild-tracker/templates/guild-tracker.html',
@@ -20,7 +23,7 @@ export class GuildTrackerApp extends Application {
     // Get all guilds from the manager
     const guilds = Array.from(game.pf2eGuildTracker.guilds.values());
     
-    return mergeObject(data, {
+    return foundry.utils.mergeObject(data, {
       guilds: guilds,
       title: 'PF2E Guild Tracker',
     });
