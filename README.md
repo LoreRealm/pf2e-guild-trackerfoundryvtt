@@ -2,29 +2,25 @@
 
 Track guild memberships, reputations, and relationships for Pathfinder 2nd Edition campaigns.
 
-## Features
-
-- Track character guild memberships
-- Manage guild reputation standings
-- Monitor faction relationships
-- Organize guild members by role and status
-
 ## Installation
 
-1. Download the latest release from the [GitHub repository](https://github.com/LoreRealm/pf2e-guild-trackerfoundryvtt)
-2. In Foundry VTT, go to Game Settings > Modules
-3. Click "Install Module" and select the downloaded zip file
-4. Enable the module for your world
+This module is provided for personal use. To install:
 
-## Requirements
+1. Download the latest release ZIP from this repository
+2. In Foundry VTT Setup → Modules, click "Install Module"
+3. Upload the ZIP file
 
-- Foundry VTT v14.371 or later
-- PF2e System v6.1.0 or later
+## Personal Use Notice
 
-## Author
+This module is intended for **personal campaign use only**. You may:
+- Use it on your personal Foundry server
+- Modify it for your own games
+- Share installation instructions with your players
 
-LoreRealm
+You may NOT distribute or sell this module.
 
-## License
+---
 
-MIT License
+**Version**: 1.0.0  
+**Foundry VTT**: v14+  
+**Author**: LoreRealm
