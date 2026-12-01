@@ -50,29 +50,37 @@ jobs:
             exit 1
           fi
       
-      - name: Create ZIP archive
+      - name: List files before zip
         run: |
-          echo "=== Debug: Current directory ==="
+          echo "Current directory:"
           pwd
-          echo "=== Debug: List files ==="
+          echo "Files in current directory:"
           ls -la
-          echo "=== Debug: module.json exists? ==="
-          test -f module.json && echo "YES" || echo "NO"
-          echo "=== Debug: Create release-build directory ==="
+      
+      - name: Create ZIP archive
+        id: create_zip
+        run: |
+          set -e
           mkdir -p release-build
-          echo "=== Debug: Copy files ==="
-          cp -r . release-build/pf2e-guild-tracker/
-          echo "=== Debug: Copied files ==="
+          
+          echo "Contents after copy:"
           ls -la release-build/
-          echo "=== Debug: Remove .github from package ==="
-          rm -rf release-build/pf2e-guild-tracker/.github/
-          echo "=== Debug: Files after cleanup ==="
           ls -la release-build/pf2e-guild-tracker/
-          echo "=== Debug: Change to release-build ==="
+          
           cd release-build
-          pwd
-          echo "=== Debug: Create ZIP ==="
+          echo "Creating zip file..."
           zip -r "../pf2e-guild-tracker.zip" pf2e-guild-tracker
+          echo "Zip created successfully"
+      
+      - name: Upload ZIP artifact for debugging
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug-zip
+          path: |
+            pf2e-guild-tracker.zip
+            release-build/
+          retention-days: 1
       
       - name: Create Release
         uses: softprops/action-gh-release@v2
