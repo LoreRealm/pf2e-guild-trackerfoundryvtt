@@ -59,7 +59,8 @@ const injectButton = () => {
     const app = new GuildTrackerApp();
     app.render(true);
   });
-
+  li.appendChild(btn);
+  menu.appendChild(li);
   console.log('PF2E Guild Tracker | Button injected');
 };
 console.groupEnd();
@@ -75,3 +76,4 @@ Hooks.once('ready', () => {
   }
   console.groupEnd();
 });
+
