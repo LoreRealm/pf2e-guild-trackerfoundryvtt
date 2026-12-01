@@ -162,15 +162,16 @@ jobs:
         if: steps.version.outputs.skip != 'true'
         run: |
           zip -r module.zip . -x "*.git*" "node_modules/*" "test/*" ".github/*"
-          echo "asset_path=module.zip" >> $GITHUB_OUTPUT
 
       - name: Upload Release Asset
         if: steps.version.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          cp module.zip "module-v${{ steps.version.outputs.version }}.zip"
           gh release upload "${{ steps.create-release.outputs.tag }}" \
-            "module.zip#module-v${{ steps.version.outputs.version }}.zip" \
+            "module-v${{ steps.version.outputs.version }}.zip" \
+            --repo "${{ github.repository }}" \
             --clobber
 
       - name: Commit Bumped Manifest
