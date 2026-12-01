@@ -23,6 +23,11 @@ jobs:
           echo "GITHUB_EVENT_NAME: ${{ github.event_name }}"
           echo "startsWith check: ${{ startsWith(github.ref, 'refs/tags/v') }}"
       
+      - name: Check zip command
+        run: |
+          which zip
+          zip --version
+      
       - name: Extract version from tag
         id: version
         run: |
@@ -47,13 +52,26 @@ jobs:
       
       - name: Create ZIP archive
         run: |
+          echo "=== Debug: Current directory ==="
+          pwd
+          echo "=== Debug: List files ==="
+          ls -la
+          echo "=== Debug: module.json exists? ==="
+          test -f module.json && echo "YES" || echo "NO"
+          echo "=== Debug: Create release-build directory ==="
           mkdir -p release-build
+          echo "=== Debug: Copy files ==="
           cp -r . release-build/pf2e-guild-tracker/
-          
-          # Remove workflow files from package
+          echo "=== Debug: Copied files ==="
+          ls -la release-build/
+          echo "=== Debug: Remove .github from package ==="
           rm -rf release-build/pf2e-guild-tracker/.github/
-          
+          echo "=== Debug: Files after cleanup ==="
+          ls -la release-build/pf2e-guild-tracker/
+          echo "=== Debug: Change to release-build ==="
           cd release-build
+          pwd
+          echo "=== Debug: Create ZIP ==="
           zip -r "../pf2e-guild-tracker.zip" pf2e-guild-tracker
       
       - name: Create Release
