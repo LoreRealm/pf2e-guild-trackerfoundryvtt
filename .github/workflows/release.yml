@@ -9,6 +9,10 @@ permissions:
   contents: write
   actions: read
 
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   release:
     runs-on: ubuntu-latest
@@ -22,17 +26,43 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Get Version
-        id: version
+      - name: Check Version Not Already Released
+        id: check
+        shell: node {0}
+        run: |
+          const { execSync } = require('child_process');
+          const fs = require('fs');
+          const manifest = JSON.parse(fs.readFileSync('module.json', 'utf8'));
+          const tag = 'v' + manifest.version;
+          let exists = false;
+          try {
+            execSync('git fetch origin tag ' + tag, { stdio: 'pipe', encoding: 'utf8' });
+            exists = true;
+          } catch (e) {}
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `skip=${exists ? 'true' : 'false'}\n`);
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `version=${manifest.version}\n`);
+          console.log(exists
+            ? `v${manifest.version} already released - skipping. Bump version in module.json to release again.`
+            : `Releasing v${manifest.version}`);
+
+      - name: Patch Manifest Download URL
+        id: manifest
+        if: steps.check.outputs.skip != 'true'
         shell: node {0}
         run: |
           const fs = require('fs');
+          const version = process.env.RELEASE_VERSION;
           const manifest = JSON.parse(fs.readFileSync('module.json', 'utf8'));
-          console.log(`Version: ${manifest.version}`);
-          fs.appendFileSync(process.env.GITHUB_OUTPUT, `version=${manifest.version}\n`);
+          manifest.version = version;
+          manifest.download = `https://github.com/${process.env.GITHUB_REPOSITORY}/releases/download/v${version}/module-v${version}.zip`;
+          fs.writeFileSync('module.json', JSON.stringify(manifest, null, 4) + '\n');
+          console.log(`Patched download URL: ${manifest.download}`);
+        env:
+          RELEASE_VERSION: ${{ steps.check.outputs.version }}
 
       - name: Get Commit Log
         id: commits
+        if: steps.check.outputs.skip != 'true'
         shell: node {0}
         run: |
           const fs = require('fs');
@@ -53,6 +83,7 @@ jobs:
 
       - name: Read README
         id: readme
+        if: steps.check.outputs.skip != 'true'
         shell: node {0}
         run: |
           const fs = require('fs');
@@ -64,9 +95,10 @@ jobs:
 
       - name: Create Release
         id: create-release
+        if: steps.check.outputs.skip != 'true'
         uses: actions/github-script@v7
         env:
-          MODULE_VERSION: ${{ steps.version.outputs.version }}
+          MODULE_VERSION: ${{ steps.check.outputs.version }}
           COMMITS: ${{ steps.commits.outputs.commits }}
           README_B64: ${{ steps.readme.outputs.readme }}
         with:
@@ -110,37 +142,44 @@ jobs:
               });
               core.info(`Published existing draft release ${tagName}`);
             } else {
-              try {
-                await github.rest.repos.createRelease({
-                  owner: context.repo.owner,
-                  repo: context.repo.repo,
-                  tag_name: tagName,
-                  name: tagName,
-                  body: releaseNotes,
-                  draft: false,
-                  make_latest: "true"
-                });
-                core.info(`Created and published release ${tagName}`);
-              } catch (e) {
-                if (e.status === 422) {
-                  core.info(`Release ${tagName} already exists, continuing`);
-                } else {
-                  throw e;
-                }
-              }
+              await github.rest.repos.createRelease({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                tag_name: tagName,
+                name: tagName,
+                body: releaseNotes,
+                draft: false,
+                make_latest: "true"
+              });
+              core.info(`Created and published release ${tagName}`);
             }
             core.setOutput('tag', tagName);
 
       - name: Build ZIP
         id: build
+        if: steps.check.outputs.skip != 'true'
         run: |
-          zip -r module.zip . -x "*.git*" "node_modules/*" "test/*"
+          zip -r module.zip . -x "*.git*" "node_modules/*" "test/*" ".github/*"
           echo "asset_path=module.zip" >> $GITHUB_OUTPUT
 
       - name: Upload Release Asset
+        if: steps.check.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release upload "${{ steps.create-release.outputs.tag }}" \
-            "${{ steps.build.outputs.asset_path }}#module-${{ steps.version.outputs.version }}.zip" \
+            "module.zip#module-${{ steps.check.outputs.version }}.zip" \
             --clobber
+
+      - name: Commit Updated Manifest
+        if: steps.check.outputs.skip != 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet module.json; then
+            echo "Manifest unchanged, nothing to commit"
+          else
+            git add module.json
+            git commit -m "chore: update download URL for v${{ steps.check.outputs.version }} [skip ci]"
+            git push
+          fi
