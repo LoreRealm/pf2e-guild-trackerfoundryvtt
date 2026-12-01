@@ -1,5 +1,4 @@
 // Guild Tracker Application
-import { Application } from 'foundry';
 
 const { mergeObject } = foundry.utils;
 
