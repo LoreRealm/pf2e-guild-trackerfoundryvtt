@@ -1,13 +1,14 @@
-﻿{
+{
     "id": "pf2e-guild-tracker",
     "title": "PF2E Guild Tracker",
     "description": "Track guild memberships, reputations, and relationships for Pathfinder 2nd Edition campaigns.",
     "version": "1.0.13",
     "manifest": "https://raw.githubusercontent.com/LoreRealm/pf2e-guild-trackerfoundryvtt/main/module.json",
+    "url": "https://github.com/LoreRealm/pf2e-guild-trackerfoundryvtt",
     "authors": [
         {
             "name": "LoreRealm"
-      }
+        }
     ],
     "compatibility": {
         "minimum": "14",

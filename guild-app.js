@@ -1,7 +1,5 @@
 // Guild Tracker Application
 
-const { mergeObject } = foundry.utils;
-
 export class GuildTrackerApp extends Application {
   static get defaultOptions() {
     return foundry.utils.mergeObject(super.defaultOptions, {
@@ -18,42 +16,46 @@ export class GuildTrackerApp extends Application {
 
   getData(options = {}) {
     const data = super.getData(options);
-    
-    // Get all guilds from the manager
-    const guilds = Array.from(game.pf2eGuildTracker.guilds.values());
-    
+
     return foundry.utils.mergeObject(data, {
-      guilds: guilds,
+      guilds: game.pf2eGuildTracker.getAllGuilds(),
       title: 'PF2E Guild Tracker',
     });
+  }
+
+  // Only the GM can write world settings, so only the GM can edit.
+  _requireGM() {
+    if (game.user.isGM) return true;
+    ui.notifications.warn('Only the GM can change tracked guilds.');
+    return false;
   }
 
   activateListeners(html) {
     super.activateListeners(html);
 
-    // Add new guild button
     html.find('.add-guild').click(async (event) => {
       event.preventDefault();
-      
-      const guild = await game.pf2eGuildTracker.addGuild({
+      if (!this._requireGM()) return;
+
+      await game.pf2eGuildTracker.addGuild({
         name: 'New Guild',
         description: '',
         reputation: 0,
       });
-      
-      this.render(true);
+      this.render();
     });
 
-    // Remove guild button
     html.find('.guild-remove').click(async (event) => {
       event.preventDefault();
-      const id = event.currentTarget.dataset.id;
-      await game.pf2eGuildTracker.removeGuild(id);
-      this.render(true);
-    });
-  }
+      if (!this._requireGM()) return;
 
-  async _updateObject(event, formData) {
-    return super._updateObject(event, formData);
+      await game.pf2eGuildTracker.removeGuild(event.currentTarget.dataset.id);
+      this.render();
+    });
+
+    html.find('.close').click((event) => {
+      event.preventDefault();
+      this.close();
+    });
   }
 }
