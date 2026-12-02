@@ -1,4 +1,4 @@
-// Guild management system
+﻿// Guild management system
 
 export class GuildManager {
   constructor() {
@@ -7,7 +7,7 @@ export class GuildManager {
 
   // Add a new guild
   async addGuild(guildData) {
-    const id = game.utils.randomId();
+    const id = foundry.utils.randomID();
     const guild = {
       id: id,
       name: guildData.name || 'New Guild',

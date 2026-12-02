@@ -1,4 +1,4 @@
-// PF2E Guild Tracker Module
+﻿// PF2E Guild Tracker Module
 
 import { GuildTrackerSettings } from './settings.js';
 import { GuildManager } from './guild-manager.js';
@@ -65,9 +65,10 @@ const injectButton = () => {
 };
 console.groupEnd();
 
-Hooks.once('ready', () => {
+Hooks.once('ready', async () => {
   console.log('%c PF2E Guild Tracker %c Ready hook fired - injecting button', 'background: #2563eb; color: white; padding: 2px 6px; border-radius: 4px;', 'color: #10b981;');
   try {
+    await game.pf2eGuildTracker._load().catch(() => {});
     injectButton();
     Hooks.on('renderSidebar', injectButton);
     console.log('%c PF2E Guild Tracker %c Ready complete', 'background: #2563eb; color: white; padding: 2px 6px; border-radius: 4px;', 'color: #10b981;');
